@@ -30,8 +30,8 @@ export function sanitizeMockupHtml(rawHtml: string, hideScrollbars = false): str
     .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
 
   const scrollbarCss = hideScrollbars
-    ? '<style>html,body{overflow:hidden!important;scrollbar-width:none!important}::-webkit-scrollbar{display:none!important}</style>'
-    : '';
+    ? '<style>html{color-scheme:dark}html,body{overflow:hidden!important;scrollbar-width:none!important}::-webkit-scrollbar{display:none!important}</style>'
+    : '<style>html{color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.16) transparent}::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.16);border-radius:3px}</style>';
   const injectedHead = `${MOCKUP_CSP_META}${scrollbarCss}`;
 
   if (/<head[^>]*>/i.test(cleaned)) {

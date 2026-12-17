@@ -1527,6 +1527,7 @@ export const App: React.FC<AppProps> = ({
             icon={audioEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
             label={audioEnabled ? 'DSP Audio On' : 'DSP Audio Off'}
             active={audioEnabled}
+            utility
             onClick={toggleAudio}
           />
         </aside>
@@ -1843,6 +1844,7 @@ export const App: React.FC<AppProps> = ({
           className={`mind-connect-pill status-${transport.status}`}
           onClick={() => setGuideStep('connect')}
         >
+          <span className="mind-connect-dot" aria-hidden="true" />
           <Plug size={12} />
           <span>{transport.status === 'connected' ? 'AI Connected' : 'Connect AI'}</span>
         </button>
@@ -1978,31 +1980,16 @@ export const App: React.FC<AppProps> = ({
         </div>
       </nav>
 
-      {/* Bottom-Left Calm Connection Pill (Click to Connect AI) */}
-      <footer className="mind-hud-bottom-left" aria-label="AI connection status">
-        <button
-          type="button"
-          className={`mind-quiet-bridge status-${transport.status}`}
-          onClick={() => setGuideStep('connect')}
-          role="status"
-        >
-          <span className="mind-status-dot" />
-          {transport.status === 'connected'
-            ? hiveModeEnabled
-              ? `Hive Connected (${transport.connectedAgents})`
-              : 'AI Connected'
-            : transport.status === 'connecting'
-              ? 'Connecting to your AI…'
-              : 'Ready to connect your AI'}
-        </button>
-      </footer>
-
-      {/* Bottom-Center Gentle 1-Line Contextual Tool Helper (Board Mode Only) */}
-      {viewMode === 'board' && loadState.status !== 'loading' && loadState.status !== 'error' && board.nodes.length > 0 && (
-        <div className="mind-tool-whisper" aria-live="polite">
-          {TOOL_HINTS[activeTool]}
-        </div>
-      )}
+      {/* Bottom-Center Contextual Tool Helper (appears only when an active creation tool is picked) */}
+      {viewMode === 'board' &&
+        activeTool !== 'select' &&
+        loadState.status !== 'loading' &&
+        loadState.status !== 'error' &&
+        board.nodes.length > 0 && (
+          <div className="mind-tool-whisper" aria-live="polite">
+            {TOOL_HINTS[activeTool]}
+          </div>
+        )}
 
       {viewMode === 'orbit' && (
         <div className="mind-hud-bottom-right" aria-hidden="true">
@@ -2133,12 +2120,13 @@ const ToolButton: React.FC<{
   readonly icon: React.ReactNode;
   readonly label: string;
   readonly active?: boolean;
+  readonly utility?: boolean;
   readonly disabled?: boolean;
   readonly onClick: () => void;
-}> = ({ icon, label, active, disabled, onClick }) => (
+}> = ({ icon, label, active, utility, disabled, onClick }) => (
   <button
     type="button"
-    className={`mind-rail-btn ${active ? 'active' : ''}`}
+    className={`mind-rail-btn ${active ? (utility ? 'utility-on' : 'active') : ''}`}
     title={label}
     aria-label={label}
     aria-pressed={active}

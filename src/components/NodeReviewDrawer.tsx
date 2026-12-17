@@ -81,8 +81,8 @@ export const NodeReviewDrawer: React.FC<NodeReviewDrawerProps> = ({
 }) => {
   const [draft, setDraft] = useState('');
   const [expanded, setExpanded] = useState(isReviewableNode(node) || node.kind === 'live_embed');
-  const [tilt3D, setTilt3D] = useState(true);
-  const [tiltAngle, setTiltAngle] = useState<{ rx: number; ry: number }>({ rx: 4, ry: -6 });
+  const [tilt3D, setTilt3D] = useState(false);
+  const [tiltAngle, setTiltAngle] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
   const [pendingAnchor3d, setPendingAnchor3d] = useState<{ x: number; y: number; z: number } | undefined>(undefined);
   const [activeRevision, setActiveRevision] = useState<'current' | 'diff' | number>('current');
   const [embedReloadKey, setEmbedReloadKey] = useState(0);
@@ -225,11 +225,21 @@ export const NodeReviewDrawer: React.FC<NodeReviewDrawerProps> = ({
                   ? node.content
                   : `${node.subtitle} linked in this board.`);
 
+  const isExpandedStudio = expanded && showStudioWide;
+
   return (
-    <aside
-      className={`mind-review-drawer ${expanded && showStudioWide ? 'studio-expanded' : ''}`}
-      aria-label={`Review studio for ${node.title}`}
-    >
+    <>
+      {isExpandedStudio && (
+        <div
+          className="mind-studio-backdrop"
+          aria-hidden="true"
+          onMouseDown={onClose}
+        />
+      )}
+      <aside
+        className={`mind-review-drawer ${isExpandedStudio ? 'studio-expanded' : ''}`}
+        aria-label={`Review studio for ${node.title}`}
+      >
       {/* Calm, Uncluttered Header */}
       <div className="mind-panel-header">
         <div className="mind-drawer-title-group">
@@ -373,7 +383,7 @@ export const NodeReviewDrawer: React.FC<NodeReviewDrawerProps> = ({
               <div
                 className={`mind-glass-3d-viewport ${tilt3D ? 'is-3d' : ''}`}
                 onMouseMove={handleSurfaceMove}
-                onMouseLeave={() => setTiltAngle({ rx: 4, ry: -6 })}
+                onMouseLeave={() => setTiltAngle({ rx: 0, ry: 0 })}
               >
                 <div
                   className="mind-drawer-mockup-stage mind-glass-3d-plane"
@@ -442,7 +452,7 @@ export const NodeReviewDrawer: React.FC<NodeReviewDrawerProps> = ({
               <div
                 className={`mind-glass-3d-viewport ${tilt3D ? 'is-3d' : ''}`}
                 onMouseMove={handleSurfaceMove}
-                onMouseLeave={() => setTiltAngle({ rx: 4, ry: -6 })}
+                onMouseLeave={() => setTiltAngle({ rx: 0, ry: 0 })}
               >
                 <div
                   className="mind-drawer-image-stage mind-glass-3d-plane"
@@ -605,8 +615,8 @@ export const NodeReviewDrawer: React.FC<NodeReviewDrawerProps> = ({
               <div className="mind-composer-row">
                 <span className="mind-pin-coord-hint">
                   {pendingAnchor
-                    ? `${pendingAnchor3d ? '3D Pin' : 'Pin'} set @ ${Math.round(anchor.x * 100)}%, ${Math.round(anchor.y * 100)}%`
-                    : 'Enter to pin · @claude / @chatgpt to route'}
+                    ? `${pendingAnchor3d ? '3D Pin' : 'Pin'} @ ${Math.round(anchor.x * 100)}%, ${Math.round(anchor.y * 100)}%`
+                    : 'Enter to pin · @agent to route'}
                 </span>
                 <div className="mind-composer-actions">
                   <button
@@ -665,5 +675,6 @@ export const NodeReviewDrawer: React.FC<NodeReviewDrawerProps> = ({
         </div>
       </div>
     </aside>
+    </>
   );
 };

@@ -399,11 +399,10 @@ export const Model3DViewer: React.FC<Model3DViewerProps> = ({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const [ar, ag, ab] = hexToRgb(hex);
 
-      // Studio radial backdrop
-      const bg = ctx.createRadialGradient(w * 0.5, h * 0.46, 0, w * 0.5, h * 0.46, Math.max(w, h) * 0.62);
-      bg.addColorStop(0, `rgba(${ar},${ag},${ab},0.16)`);
-      bg.addColorStop(0.5, '#090a10');
-      bg.addColorStop(1, '#020205');
+      // Clean architectural studio backdrop (no cheap radial spotlight bloom)
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#13161d');
+      bg.addColorStop(1, '#0c0e13');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
@@ -413,8 +412,9 @@ export const Model3DViewer: React.FC<Model3DViewerProps> = ({
       const cp = Math.cos(pitch);
       const sp = Math.sin(pitch);
 
-      const fov = Math.min(w, h) * 1.38 * zoom;
-      const camZ = 420;
+      // Auto-frame mesh comfortably so compact cards & full turntable both fill ~68% cleanly
+      const fov = Math.min(w, h) * (isCompact ? 1.82 : 1.56) * zoom;
+      const camZ = 335;
 
       const project = (p: Vec3): { sx: number; sy: number; z: number } => {
         const x1 = p.x * cy + p.z * sy;
@@ -426,21 +426,38 @@ export const Model3DViewer: React.FC<Model3DViewerProps> = ({
         return { sx: w * 0.5 + x1 * s, sy: h * 0.5 + y2 * s, z: z2 };
       };
 
-      // Holographic turntable rings underneath the 3D model
-      const floorY = 128;
+      // Subtle Blender/CAD studio perspective plinth grid underneath the 3D model
+      const floorY = 112;
       ctx.save();
-      for (const rad of [78, 124, 165]) {
-        ctx.strokeStyle = `rgba(${ar},${ag},${ab},${rad === 124 ? 0.24 : 0.12})`;
-        ctx.lineWidth = rad === 124 ? 1.1 : 0.75;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.055)';
+      ctx.lineWidth = 0.85;
+      const gridHalf = 135;
+      const gridStep = 45;
+      for (let g = -gridHalf; g <= gridHalf; g += gridStep) {
+        const a = project({ x: g, y: floorY, z: -gridHalf });
+        const b = project({ x: g, y: floorY, z: gridHalf });
         ctx.beginPath();
-        for (let s = 0; s <= 48; s++) {
-          const a = (s / 48) * Math.PI * 2;
-          const pt = project({ x: Math.cos(a) * rad, y: floorY, z: Math.sin(a) * rad });
-          if (s === 0) ctx.moveTo(pt.sx, pt.sy);
-          else ctx.lineTo(pt.sx, pt.sy);
-        }
+        ctx.moveTo(a.sx, a.sy);
+        ctx.lineTo(b.sx, b.sy);
+        ctx.stroke();
+
+        const c = project({ x: -gridHalf, y: floorY, z: g });
+        const dPt = project({ x: gridHalf, y: floorY, z: g });
+        ctx.beginPath();
+        ctx.moveTo(c.sx, c.sy);
+        ctx.lineTo(dPt.sx, dPt.sy);
         ctx.stroke();
       }
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      for (let s = 0; s <= 48; s++) {
+        const a = (s / 48) * Math.PI * 2;
+        const pt = project({ x: Math.cos(a) * 116, y: floorY, z: Math.sin(a) * 116 });
+        if (s === 0) ctx.moveTo(pt.sx, pt.sy);
+        else ctx.lineTo(pt.sx, pt.sy);
+      }
+      ctx.stroke();
       ctx.restore();
 
       // Transform vertices
@@ -511,16 +528,18 @@ export const Model3DViewer: React.FC<Model3DViewerProps> = ({
 
         if (style !== 'wireframe') {
           if (face.emissive) {
-            ctx.fillStyle = `rgba(255,255,255,0.94)`;
-            ctx.shadowColor = hex;
-            ctx.shadowBlur = isCompact ? 8 : 18;
+            ctx.fillStyle = `rgb(${Math.min(255, Math.round(ar * 0.45 + 145))},${Math.min(255, Math.round(ag * 0.45 + 145))},${Math.min(255, Math.round(ab * 0.45 + 145))})`;
+            ctx.shadowColor = `rgba(${ar},${ag},${ab},0.55)`;
+            ctx.shadowBlur = isCompact ? 4 : 10;
             ctx.fill();
             ctx.shadowBlur = 0;
           } else {
-            const baseL = face.tint === 2 ? 44 : face.tint === 0 ? 18 : 29;
-            const r = Math.min(255, Math.round(baseL + diffuse * 52 + rim * ar * 0.45));
-            const g = Math.min(255, Math.round(baseL + diffuse * 56 + rim * ag * 0.45));
-            const b = Math.min(255, Math.round(baseL + 8 + diffuse * 68 + rim * ab * 0.55));
+            // Crisp Blender-inspired clay/metal 3-point studio shading
+            const baseL = face.tint === 2 ? 64 : face.tint === 0 ? 34 : 48;
+            const key = diffuse * 86;
+            const r = Math.min(238, Math.round(baseL + key + rim * ar * 0.22));
+            const g = Math.min(240, Math.round(baseL + 2 + key + rim * ag * 0.22));
+            const b = Math.min(246, Math.round(baseL + 6 + key * 1.04 + rim * ab * 0.26));
             ctx.fillStyle = `rgb(${r},${g},${b})`;
             ctx.fill();
           }
@@ -528,9 +547,11 @@ export const Model3DViewer: React.FC<Model3DViewerProps> = ({
 
         if (style === 'wireframe' || style === 'hybrid') {
           ctx.strokeStyle = face.emissive
-            ? '#ffffff'
-            : `rgba(${ar},${ag},${ab},${style === 'wireframe' ? 0.65 : 0.28})`;
-          ctx.lineWidth = style === 'wireframe' ? 1.0 : 0.7;
+            ? 'rgba(255,255,255,0.9)'
+            : style === 'wireframe'
+              ? `rgba(${ar},${ag},${ab},0.72)`
+              : 'rgba(255,255,255,0.12)';
+          ctx.lineWidth = style === 'wireframe' ? 0.95 : 0.65;
           ctx.stroke();
         }
       }

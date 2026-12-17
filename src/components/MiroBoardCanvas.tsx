@@ -281,7 +281,7 @@ export const MiroBoardCanvas: React.FC<MiroBoardCanvasProps> = ({
     from: Vec2;
     to: Vec2;
   } | null>(null);
-  const [showMinimap, setShowMinimap] = useState(true);
+  const [showMinimap, setShowMinimap] = useState(false);
   const [selectedNodeIds, setSelectedNodeIds] = useState<ReadonlySet<NodeId>>(() => new Set());
   const [snapGuides, setSnapGuides] = useState<{ x?: number; y?: number } | null>(null);
   const [marqueeRect, setMarqueeRect] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
@@ -1235,9 +1235,6 @@ export const MiroBoardCanvas: React.FC<MiroBoardCanvasProps> = ({
           </div>
         </div>
       )}
-      {/* Subtle cosmic obsidian core ambient glow behind the infinite grid */}
-      <div className="mind-miro-ambient-core" aria-hidden="true" />
-
       {/* Transformed Infinite World Layer */}
       <div className="mind-miro-world" style={{ transform: worldTransform }}>
         {/* 1. Background Section Frames */}
@@ -1254,7 +1251,6 @@ export const MiroBoardCanvas: React.FC<MiroBoardCanvasProps> = ({
                 top: frame.position.y - frame.height * 0.5,
                 width: frame.width,
                 height: frame.height,
-                borderColor: isSelected ? '#ffffff' : pal.border,
               }}
               onPointerDown={(e) => startNodeDrag(e, frame)}
               onDoubleClick={(e) => {
@@ -1263,24 +1259,31 @@ export const MiroBoardCanvas: React.FC<MiroBoardCanvasProps> = ({
               }}
             >
               <div className="mind-frame-header">
-                {editingNodeId === frame.id ? (
-                  <input
-                    autoFocus
-                    className="mind-inline-input"
-                    value={frame.title}
-                    onChange={(e) => onUpsertNode({ ...frame, title: e.target.value }, false)}
-                    onBlur={() => setEditingNodeId(null)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') setEditingNodeId(null);
-                    }}
+                <span className="mind-frame-title-group">
+                  <span
+                    className="mind-frame-dot"
+                    style={{ backgroundColor: pal.swatch }}
+                    aria-hidden="true"
                   />
-                ) : (
-                  <span className="mind-frame-title">{frame.title}</span>
-                )}
+                  {editingNodeId === frame.id ? (
+                    <input
+                      autoFocus
+                      className="mind-inline-input"
+                      value={frame.title}
+                      onChange={(e) => onUpsertNode({ ...frame, title: e.target.value }, false)}
+                      onBlur={() => setEditingNodeId(null)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') setEditingNodeId(null);
+                      }}
+                    />
+                  ) : (
+                    <span className="mind-frame-title">{frame.title}</span>
+                  )}
+                </span>
                 {frame.subtitle && <span className="mind-frame-sub">{frame.subtitle}</span>}
               </div>
               <div
-                className="mind-resize-handle"
+                className="mind-resize-handle frame-resize-handle"
                 onPointerDown={(e) => startResize(e, frame)}
                 title="Drag to resize frame"
               />
@@ -1294,24 +1297,24 @@ export const MiroBoardCanvas: React.FC<MiroBoardCanvasProps> = ({
             <marker
               id="mind-arrow-head"
               viewBox="0 0 10 10"
-              refX="8.5"
+              refX="8.2"
               refY="5"
-              markerWidth="7"
-              markerHeight="7"
+              markerWidth="6.2"
+              markerHeight="6.2"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="rgba(220,226,242,0.85)" />
+              <path d="M 0.5 1.6 L 8.5 5 L 0.5 8.4 z" fill="rgba(161, 161, 170, 0.72)" />
             </marker>
             <marker
               id="mind-arrow-selected"
               viewBox="0 0 10 10"
-              refX="8.5"
+              refX="8.2"
               refY="5"
-              markerWidth="7"
-              markerHeight="7"
+              markerWidth="6.5"
+              markerHeight="6.5"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#67e8f9" />
+              <path d="M 0.5 1.6 L 8.5 5 L 0.5 8.4 z" fill="#38bdf8" />
             </marker>
           </defs>
 
@@ -1327,17 +1330,10 @@ export const MiroBoardCanvas: React.FC<MiroBoardCanvasProps> = ({
             const p2 = getPortPosition(dst, tPort);
             const { d, mid } = buildEdgePath(p1, p2, sPort, tPort, edge.style ?? 'curved');
             const isSel = selectedEdgeId === edge.id;
-            const strokeColor = isSel
-              ? '#67e8f9'
-              : edge.color
-                ? BOARD_COLORS[edge.color].swatch
-                : 'rgba(210, 218, 238, 0.58)';
+            const strokeColor = isSel ? '#38bdf8' : 'rgba(161, 161, 170, 0.42)';
 
             const isSynapticActive =
-              (isReviewableNode(src) && src.reviewStatus === 'awaiting_review') ||
-              (isReviewableNode(dst) && dst.reviewStatus === 'awaiting_review') ||
-              activeAgentNodeIds.has(src.id) ||
-              activeAgentNodeIds.has(dst.id);
+              activeAgentNodeIds.has(src.id) || activeAgentNodeIds.has(dst.id);
 
             return (
               <g
@@ -1355,8 +1351,8 @@ export const MiroBoardCanvas: React.FC<MiroBoardCanvasProps> = ({
                   d={d}
                   fill="none"
                   stroke={strokeColor}
-                  strokeWidth={isSel ? 2.4 : 1.7}
-                  strokeDasharray={edge.dashed ? '7 5' : undefined}
+                  strokeWidth={isSel ? 2 : 1.5}
+                  strokeDasharray={edge.dashed ? '5 4' : undefined}
                   markerEnd={isSel ? 'url(#mind-arrow-selected)' : 'url(#mind-arrow-head)'}
                 />
                 {isSynapticActive && (
@@ -1364,27 +1360,27 @@ export const MiroBoardCanvas: React.FC<MiroBoardCanvasProps> = ({
                     d={d}
                     fill="none"
                     className="mind-edge-pulse"
-                    stroke={isSel ? '#67e8f9' : '#fde68a'}
-                    strokeWidth={2.2}
+                    stroke="#38bdf8"
+                    strokeWidth={1.8}
                     pointerEvents="none"
                   />
                 )}
                 {edge.label && (
                   <g transform={`translate(${mid.x}, ${mid.y})`}>
                     <rect
-                      x={-(edge.label.length * 3.6 + 10)}
-                      y={-11}
-                      width={edge.label.length * 7.2 + 20}
-                      height={22}
-                      rx={11}
-                      fill="rgba(10, 11, 16, 0.92)"
-                      stroke={isSel ? '#67e8f9' : 'rgba(255,255,255,0.16)'}
+                      x={-(edge.label.length * 3.3 + 9)}
+                      y={-10}
+                      width={edge.label.length * 6.6 + 18}
+                      height={20}
+                      rx={6}
+                      fill="#111318"
+                      stroke={isSel ? 'rgba(56, 189, 248, 0.65)' : 'rgba(255, 255, 255, 0.09)'}
                       strokeWidth={1}
                     />
                     <text
                       textAnchor="middle"
                       dominantBaseline="central"
-                      fill="#e5e7f2"
+                      fill="#c8cbd4"
                       fontSize="11"
                       fontWeight="500"
                     >
@@ -1525,24 +1521,10 @@ export const MiroBoardCanvas: React.FC<MiroBoardCanvasProps> = ({
                   className="mind-sticky-surface"
                   style={{
                     background: BOARD_COLORS[node.color].bg,
-                    borderColor: isSelected ? '#ffffff' : BOARD_COLORS[node.color].border,
+                    borderColor: isSelected ? 'rgba(255, 255, 255, 0.72)' : BOARD_COLORS[node.color].border,
                     color: BOARD_COLORS[node.color].text,
                   }}
                 >
-                  <div className="mind-sticky-head">
-                    <span>{node.createdBy === 'prompter' ? 'YOU' : 'AI AGENT'}</span>
-                    <button
-                      type="button"
-                      className="mind-vote-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onUpsertNode({ ...node, votes: (node.votes ?? 0) + 1 });
-                      }}
-                      title="Upvote this idea"
-                    >
-                      ▲ {node.votes ?? 0}
-                    </button>
-                  </div>
                   {isEditing ? (
                     <textarea
                       autoFocus
@@ -1554,6 +1536,27 @@ export const MiroBoardCanvas: React.FC<MiroBoardCanvasProps> = ({
                   ) : (
                     <p className="mind-sticky-body">{node.body}</p>
                   )}
+                  <div className="mind-sticky-foot">
+                    <span className="mind-sticky-author">
+                      <span
+                        className="mind-sticky-swatch-dot"
+                        style={{ backgroundColor: BOARD_COLORS[node.color].swatch }}
+                        aria-hidden="true"
+                      />
+                      {node.createdBy === 'prompter' ? 'You' : 'AI'}
+                    </span>
+                    <button
+                      type="button"
+                      className={`mind-vote-btn ${(node.votes ?? 0) > 0 ? 'has-votes' : ''}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onUpsertNode({ ...node, votes: (node.votes ?? 0) + 1 });
+                      }}
+                      title="Upvote this idea"
+                    >
+                      ▲ {node.votes ?? 0}
+                    </button>
+                  </div>
                 </div>
               )}
 
@@ -1563,65 +1566,74 @@ export const MiroBoardCanvas: React.FC<MiroBoardCanvasProps> = ({
                   <svg className="mind-shape-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
                     {node.shape === 'rectangle' && (
                       <rect
-                        x="2"
-                        y="2"
-                        width="96"
-                        height="96"
+                        x="1.5"
+                        y="1.5"
+                        width="97"
+                        height="97"
                         rx="10"
                         fill={BOARD_COLORS[node.color].bg}
-                        stroke={isSelected ? '#ffffff' : BOARD_COLORS[node.color].border}
-                        strokeWidth="2.5"
+                        stroke={isSelected ? '#ededf0' : BOARD_COLORS[node.color].border}
+                        strokeWidth="1.5"
+                        vectorEffect="non-scaling-stroke"
                       />
                     )}
                     {node.shape === 'pill' && (
                       <rect
-                        x="2"
-                        y="6"
-                        width="96"
-                        height="88"
-                        rx="44"
+                        x="1.5"
+                        y="4"
+                        width="97"
+                        height="92"
+                        rx="46"
                         fill={BOARD_COLORS[node.color].bg}
-                        stroke={isSelected ? '#ffffff' : BOARD_COLORS[node.color].border}
-                        strokeWidth="2.5"
+                        stroke={isSelected ? '#ededf0' : BOARD_COLORS[node.color].border}
+                        strokeWidth="1.5"
+                        vectorEffect="non-scaling-stroke"
                       />
                     )}
                     {node.shape === 'circle' && (
                       <ellipse
                         cx="50"
                         cy="50"
-                        rx="47"
-                        ry="47"
+                        rx="48"
+                        ry="48"
                         fill={BOARD_COLORS[node.color].bg}
-                        stroke={isSelected ? '#ffffff' : BOARD_COLORS[node.color].border}
-                        strokeWidth="2.5"
+                        stroke={isSelected ? '#ededf0' : BOARD_COLORS[node.color].border}
+                        strokeWidth="1.5"
+                        vectorEffect="non-scaling-stroke"
                       />
                     )}
                     {node.shape === 'diamond' && (
                       <polygon
-                        points="50,3 97,50 50,97 3,50"
+                        points="50,2 98,50 50,98 2,50"
                         fill={BOARD_COLORS[node.color].bg}
-                        stroke={isSelected ? '#ffffff' : BOARD_COLORS[node.color].border}
-                        strokeWidth="2.5"
+                        stroke={isSelected ? '#ededf0' : BOARD_COLORS[node.color].border}
+                        strokeWidth="1.5"
+                        vectorEffect="non-scaling-stroke"
                       />
                     )}
                     {node.shape === 'hexagon' && (
                       <polygon
-                        points="22,4 78,4 97,50 78,96 22,96 3,50"
+                        points="18,3 82,3 98,50 82,97 18,97 2,50"
                         fill={BOARD_COLORS[node.color].bg}
-                        stroke={isSelected ? '#ffffff' : BOARD_COLORS[node.color].border}
-                        strokeWidth="2.5"
+                        stroke={isSelected ? '#ededf0' : BOARD_COLORS[node.color].border}
+                        strokeWidth="1.5"
+                        vectorEffect="non-scaling-stroke"
                       />
                     )}
                     {node.shape === 'triangle' && (
                       <polygon
-                        points="50,4 97,95 3,95"
+                        points="50,3 97,96 3,96"
                         fill={BOARD_COLORS[node.color].bg}
-                        stroke={isSelected ? '#ffffff' : BOARD_COLORS[node.color].border}
-                        strokeWidth="2.5"
+                        stroke={isSelected ? '#ededf0' : BOARD_COLORS[node.color].border}
+                        strokeWidth="1.5"
+                        vectorEffect="non-scaling-stroke"
                       />
                     )}
                   </svg>
-                  <div className="mind-shape-label" style={{ color: BOARD_COLORS[node.color].text }}>
+                  <div
+                    className={`mind-shape-label shape-${node.shape}`}
+                    style={{ color: BOARD_COLORS[node.color].text }}
+                  >
                     {isEditing ? (
                       <input
                         autoFocus
@@ -1667,11 +1679,11 @@ export const MiroBoardCanvas: React.FC<MiroBoardCanvasProps> = ({
               {node.kind === 'question_card' && (
                 <div className="mind-question-card">
                   <div className="mind-card-header">
-                    <span className="mind-card-badge">AI BRAIN-DIVE QUESTION</span>
+                    <span className="mind-card-badge">Brain-Dive Question</span>
                     {node.reviewStatus === 'approved' ? (
-                      <span className="mind-approved-pill">Answered</span>
+                      <span className="mind-status-inline approved">Answered</span>
                     ) : (
-                      <span className="mind-comment-pill">Waiting</span>
+                      <span className="mind-status-inline waiting">Waiting</span>
                     )}
                   </div>
                   <div className="mind-question-prompt">{node.prompt}</div>
@@ -1736,23 +1748,23 @@ export const MiroBoardCanvas: React.FC<MiroBoardCanvasProps> = ({
                   <div className="mind-card-header">
                     <span className="mind-card-badge">
                       {node.kind === 'model_3d'
-                        ? `3D MODEL · v${node.revision}`
+                        ? `3D Model · v${node.revision}`
                         : node.kind === 'mockup_artifact'
-                          ? `UI MOCKUP · v${node.revision}`
+                          ? `UI Mockup · v${node.revision}`
                           : node.kind === 'image_artifact'
-                            ? `VISUAL · v${node.revision ?? 1}`
+                            ? `Visual · v${node.revision ?? 1}`
                             : node.kind === 'live_embed'
-                              ? 'LIVE LOCALHOST APP'
-                              : 'AGENT NOTE'}
+                              ? 'Localhost App'
+                              : 'Note'}
                     </span>
                     {awaiting ? (
-                      <span className="mind-comment-pill">Waiting</span>
+                      <span className="mind-status-inline waiting">Waiting</span>
                     ) : approved ? (
-                      <span className="mind-approved-pill">Approved</span>
+                      <span className="mind-status-inline approved">Approved</span>
                     ) : node.kind === 'live_embed' ? (
-                      <span className="mind-approved-pill">Localhost</span>
+                      <span className="mind-status-inline approved">Live</span>
                     ) : nodeComments.length > 0 ? (
-                      <span className="mind-count-pill">{nodeComments.length} pins</span>
+                      <span className="mind-status-inline neutral">{nodeComments.length} pins</span>
                     ) : null}
                   </div>
 

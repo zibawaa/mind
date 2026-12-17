@@ -120,7 +120,7 @@ const TOOL_CARDS: readonly {
     tool: 'connect',
     shortcut: 'A',
     name: 'Connect Arrows',
-    desc: 'Hover any card and drag from a glowing cyan dot to connect it smoothly to another card.',
+    desc: 'Hover any card and drag from an edge connector dot to link it cleanly to another card.',
     icon: <ArrowUpRight size={16} />,
   },
   {
@@ -348,7 +348,7 @@ export const OnboardingGuide: React.FC<OnboardingGuideProps> = ({
                 <div className="mind-guide-check-card">
                   <div className="mind-guide-check-top">
                     <span className="mind-guide-num">A</span>
-                    <strong>Install the Mind skill (one time in PowerShell)</strong>
+                    <strong>Install the Mind skill (one time in your terminal)</strong>
                     <button
                       type="button"
                       className="mind-guide-copy-btn"
@@ -451,7 +451,7 @@ export const OnboardingGuide: React.FC<OnboardingGuideProps> = ({
                   <h3>AI Posts &amp; Pauses</h3>
                   <p>
                     Your AI drops a <strong>Brain-Dive Question</strong> or a <strong>UI Mockup</strong>{' '}
-                    with a glowing amber <em>Waiting</em> badge and pauses automatically.
+                    marked <em>Waiting</em> and pauses automatically for your input.
                   </p>
                 </div>
                 <div className="mind-guide-loop-card">

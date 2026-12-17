@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/github-banner.png" alt="Mind — Visual AI Whiteboard & Local-First Hive Mind" width="100%" />
+  <img src="assets/board-screenshot.png" alt="Mind — Infinite AI Whiteboard & Review Studio" width="100%" />
 
   <br />
   <br />
@@ -53,7 +53,7 @@ With **Mind**, your AI draws directly onto a clean infinite canvas, drops live H
 
 ```bash
 # 1. Clone & install
-git clone https://github.com/<your-username>/mind.git
+git clone https://github.com/zibawaa/mind.git
 cd mind
 npm install
 
@@ -72,6 +72,14 @@ npm run dev
 ```
 
 Open **`http://localhost:1420`** — the built-in **Welcome & Connect AI Guide** walks you step-by-step through connecting your AI and trying every board tool.
+
+---
+
+## Live Review Studio & 3D Turntable
+
+| Spatial UI Review Studio (Pin Feedback & Diff) | Zero-Dependency 3D Turntable Viewer |
+| :---: | :---: |
+| <img src="assets/review-studio-screenshot.png" alt="Mind Spatial UI Review Studio" width="100%" /> | <img src="assets/studio-3d-screenshot.png" alt="Mind 3D Turntable Viewer" width="100%" /> |
 
 ---
 
