@@ -1,0 +1,18 @@
+[package]
+name = "mind_core"
+version = "0.1.0"
+edition = "2021"
+description = "Mind desktop backend: lock-free real-time DSP audio engine, atomic local-first board storage, delta bitpacking, and network relevancy interest grid"
+
+[lib]
+name = "mind_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "mind-backend"
+path = "src/main.rs"
+
+[dependencies]
+# Core engine is zero-dependency pure Rust for deterministic offline builds,
+# zero-allocation real-time audio callbacks, and instant verification.
+# Tauri & SQLite bindings are wired via optional feature flags when packaging desktop installers.

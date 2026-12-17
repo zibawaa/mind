@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  web-and-mcp:
+    name: Typecheck, Build, Tests & MCP Syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Verify MCP server & bridge syntax
+        run: |
+          node --check mcp-server/security.mjs
+          node --check mcp-server/bridge.mjs
+          node --check mcp-server/index.mjs
+          node --check mcp-server/cli.mjs
+          node --check skill/install.mjs
+
+  rust-core:
+    name: Rust Core Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo check --manifest-path src-tauri/Cargo.toml

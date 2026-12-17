@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Production bundles
+dist/
+src-tauri/target/
+
+# Private local Mind state & 256-bit session token (NEVER commit!)
+.mind-data/
+
+# Logs & local env files
+*.log
+npm-debug.log*
+.env
+.env.local
+.env.*.local
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

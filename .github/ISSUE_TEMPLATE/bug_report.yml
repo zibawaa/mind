@@ -1,0 +1,38 @@
+name: Bug Report
+description: Report something broken or confusing in Mind
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Clear description of the bug or friction point.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Mind at http://localhost:1420
+        2. Click '...'
+        3. Observe '...'
+    validations:
+      required: true
+  - type: dropdown
+    id: ai-client
+    attributes:
+      label: Which AI assistant were you using?
+      options:
+        - Gemini / Antigravity
+        - Claude Code / Claude Desktop
+        - ChatGPT / Codex
+        - Multiple LLMs (Hive Mind)
+        - Local / Custom LLM
+        - None (board only)
+  - type: input
+    id: environment
+    attributes:
+      label: OS & Browser / Tauri version
+      placeholder: Windows 11, Chrome 131, Node 22

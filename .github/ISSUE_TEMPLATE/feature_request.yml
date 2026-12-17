@@ -1,0 +1,20 @@
+name: Feature Idea / Feedback
+description: Share feedback, UX polish ideas, or new AI board capabilities
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would make Mind 10x better for you?
+      description: Tell us what felt confusing, what workflow you're trying to do, or what feature you'd love.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Solo AI or Hive Mind?
+      options:
+        - Solo AI (1 LLM)
+        - Hive Mind (2+ LLMs)
+        - Both / General UX

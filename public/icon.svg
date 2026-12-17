@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="256" y1="0" x2="256" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#131624" />
+      <stop offset="55%" stop-color="#07080E" />
+      <stop offset="100%" stop-color="#030306" />
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="22%" stop-color="#67E8F9" stop-opacity="0.45" />
+      <stop offset="56%" stop-color="#C084FC" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#040407" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ringA" x1="88" y1="160" x2="424" y2="352" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9" stop-opacity="0.92" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#C084FC" stop-opacity="0.88" />
+    </linearGradient>
+    <linearGradient id="ringB" x1="420" y1="140" x2="92" y2="372" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C084FC" stop-opacity="0.85" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#67E8F9" stop-opacity="0.85" />
+    </linearGradient>
+  </defs>
+
+  <!-- Obsidian squircle container -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)" stroke="rgba(255,255,255,0.16)" stroke-width="6" />
+  <circle cx="256" cy="256" r="204" fill="url(#halo)" />
+
+  <!-- Crisp hexagonal constellation filaments -->
+  <polygon
+    points="256,96 394,176 394,336 256,416 118,336 118,176"
+    stroke="rgba(255,255,255,0.16)"
+    stroke-width="3"
+    fill="none"
+  />
+  <path
+    d="M256 96 L256 416 M118 176 L394 336 M394 176 L118 336"
+    stroke="rgba(103,232,249,0.22)"
+    stroke-width="2.5"
+  />
+
+  <!-- Orbital rings -->
+  <ellipse cx="256" cy="256" rx="176" ry="74" transform="rotate(-26 256 256)" stroke="url(#ringA)" stroke-width="6" />
+  <ellipse cx="256" cy="256" rx="176" ry="74" transform="rotate(34 256 256)" stroke="url(#ringB)" stroke-width="5.5" />
+  <ellipse cx="256" cy="256" rx="146" ry="146" stroke="rgba(255,255,255,0.18)" stroke-width="2.5" stroke-dasharray="10 10" />
+
+  <!-- Constellation satellite nodes -->
+  <circle cx="256" cy="96" r="10" fill="#67E8F9" />
+  <circle cx="394" cy="176" r="9" fill="#C084FC" />
+  <circle cx="394" cy="336" r="8" fill="#4ADE80" />
+  <circle cx="256" cy="416" r="9" fill="#67E8F9" />
+  <circle cx="118" cy="336" r="9" fill="#FDBA74" />
+  <circle cx="118" cy="176" r="10" fill="#C084FC" />
+
+  <!-- Radiant singularity core -->
+  <circle cx="256" cy="256" r="46" fill="#FFFFFF" fill-opacity="0.22" />
+  <circle cx="256" cy="256" r="28" fill="#FFFFFF" />
+</svg>

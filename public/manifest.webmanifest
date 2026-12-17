@@ -1,0 +1,26 @@
+{
+  "name": "Mind — Visual AI Whiteboard",
+  "short_name": "Mind",
+  "description": "Local-first visual AI whiteboard, live UI & 3D review studio, and optional multi-LLM Hive Mind.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#040407",
+  "theme_color": "#040407",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

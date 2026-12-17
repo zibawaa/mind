@@ -1,0 +1,52 @@
+{
+  "name": "mind-canvas",
+  "version": "0.1.0",
+  "description": "Local-first visual AI whiteboard, live mockup & 3D review studio, and optional multi-LLM Hive Mind powered by MCP + Tauri + React.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "keywords": [
+    "ai-agents",
+    "mcp",
+    "whiteboard",
+    "infinite-canvas",
+    "hive-mind",
+    "multi-llm",
+    "tauri",
+    "react",
+    "local-first"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "bridge": "node mcp-server/bridge.mjs",
+    "mcp": "node mcp-server/index.mjs",
+    "skill:install": "node skill/install.mjs",
+    "tauri:check": "cargo check --manifest-path src-tauri/Cargo.toml",
+    "tauri:test": "cargo test --manifest-path src-tauri/Cargo.toml"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "ws": "^8.18.2",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^22.15.3",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@types/ws": "^8.18.1",
+    "@vitejs/plugin-react": "^4.4.1",
+    "jsdom": "^26.1.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.3"
+  }
+}
